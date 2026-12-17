@@ -1,12 +1,12 @@
-"""CareerAI - entry point: light SaaS landing, auth, onboarding and navigation shell."""
+"""CareerAI - entry point: SaaS landing, auth, onboarding and navigation shell."""
 import html
-
 import streamlit as st
 import streamlit.components.v1 as components
 
 import assessment
 import db
 import pages_extra
+import theme
 
 st.set_page_config(page_title="CAREER_AI", page_icon="📈", layout="wide")
 db.init_db()
@@ -29,6 +29,19 @@ CSS = """
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
+}
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes iconPop {
+    0% { transform: scale(0.75) rotate(-25deg); }
+    65% { transform: scale(1.15) rotate(10deg); }
+    100% { transform: scale(1) rotate(0deg); }
 }
 
 /* Animated pill switcher for Sign In / Create Account */
@@ -92,14 +105,6 @@ div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
 div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32) !important;
-}
-@keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes floatSlow {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
 }
 
 .stApp {
@@ -377,15 +382,178 @@ div.stButton > button[kind="secondary"]:hover {
     background: #eef2ff !important;
 }
 
-/* Sidebar nav */
+/* Animated right-corner theme toggle & hero CTA buttons */
+[class*="st-key-landing_theme_toggle"] button,
+[class*="st-key-hero_start_btn"] button,
+[class*="st-key-hero_login_btn"] button {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease,
+        color 0.25s ease !important;
+}
+[class*="st-key-landing_theme_toggle"] button {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+[class*="st-key-hero_start_btn"] button,
+[class*="st-key-hero_login_btn"] button {
+    border-radius: 12px !important;
+    padding-top: 0.65rem !important;
+    padding-bottom: 0.65rem !important;
+    font-weight: 600 !important;
+}
+[class*="st-key-landing_theme_toggle"] button::before,
+[class*="st-key-hero_start_btn"] button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.28) 50%,
+        transparent 80%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+[class*="st-key-landing_theme_toggle"] button:hover,
+[class*="st-key-hero_login_btn"] button:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 22px -6px rgba(99, 102, 241, 0.28) !important;
+}
+[class*="st-key-hero_start_btn"] button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 26px -6px rgba(79, 70, 229, 0.48) !important;
+}
+[class*="st-key-landing_theme_toggle"] button:hover::before,
+[class*="st-key-hero_start_btn"] button:hover::before {
+    transform: translateX(120%);
+}
+[class*="st-key-landing_theme_toggle"] button:active,
+[class*="st-key-hero_start_btn"] button:active,
+[class*="st-key-hero_login_btn"] button:active {
+    transform: translateY(1px) scale(0.96);
+}
+[class*="st-key-landing_theme_toggle"] button p {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    animation: iconPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[class*="st-key-hero_start_btn"] button p,
+[class*="st-key-hero_login_btn"] button p {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[class*="st-key-hero_start_btn"] button:hover p {
+    transform: translateX(3px);
+}
+
+/* Upgraded Sidebar Brand & Profile Card */
+.sb-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #4f46e5;
+    padding: 4px 2px 14px;
+}
+.sb-brand-dot {
+    font-size: 1.05rem;
+}
+
+.sb-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 18px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.sb-profile-card:hover {
+    border-color: #c7d2fe;
+    transform: translateY(-1px);
+}
+.sb-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.sb-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #ffffff;
+    background: linear-gradient(135deg, #4f46e5, #818cf8);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+.sb-online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid #f8fafc;
+}
+.sb-profile-info {
+    min-width: 0;
+}
+.sb-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sb-role {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.sb-section-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    padding: 0 8px 6px;
+}
+
+/* Left-aligned nav buttons */
 [class*="st-key-nav_"] button {
-    justify-content: flex-start;
-    border: none !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    border: 1px solid transparent !important;
     border-radius: 10px !important;
-    padding: 0.52rem 0.75rem !important;
+    padding: 0.56rem 0.85rem !important;
+    font-weight: 500 !important;
     background: transparent !important;
     color: #334155 !important;
-    transition: background .18s ease, transform .18s ease, color .18s ease;
+    transition: all 0.2s ease !important;
 }
 [class*="st-key-nav_"] button:hover {
     background: #eef2ff !important;
@@ -393,22 +561,32 @@ div.stButton > button[kind="secondary"]:hover {
     transform: translateX(3px);
 }
 [class*="st-key-nav_"] button[kind="primary"] {
-    background: #eef2ff !important;
-    border-left: 3px solid #4f46e5 !important;
+    background: rgba(79, 70, 229, 0.12) !important;
+    border-left: 3px solid #6366f1 !important;
     color: #4f46e5 !important;
     font-weight: 600 !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.12) !important;
 }
 
-.avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    color: #ffffff;
-    background: linear-gradient(135deg, #4f46e5, #6366f1);
-    margin-bottom: 8px;
+.sb-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 18px 0 12px;
+}
+
+/* Logout button */
+[class*="st-key-sb_logout_btn"] button {
+    justify-content: flex-start !important;
+    border-radius: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: transparent !important;
+    color: #64748b !important;
+    transition: all 0.2s ease !important;
+}
+[class*="st-key-sb_logout_btn"] button:hover {
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    color: #ef4444 !important;
 }
 
 .site-footer {
@@ -425,7 +603,6 @@ div.stButton > button[kind="secondary"]:hover {
     font-weight: 500;
 }
 
-/* Force a consistent light theme across Streamlit's own containers. */
 .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
@@ -442,7 +619,6 @@ header[data-testid="stHeader"] { background: #f6f7fb !important; }
     background: #ffffff !important;
     color: #0f172a !important;
 }
-/* Streamlit text widgets, chat messages, captions and metric values. */
 .stApp p, .stApp span, .stApp label, .stApp li,
 [data-testid="stChatMessage"] p,
 [data-testid="stChatMessage"] span,
@@ -477,7 +653,6 @@ header[data-testid="stHeader"] { background: #f6f7fb !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
     color: #334155 !important;
 }
-/* Keep normal Streamlit toolbar controls visible without a black strip. */
 [data-testid="stToolbar"], [data-testid="stDecoration"] {
     background: transparent !important;
 }
@@ -490,63 +665,198 @@ header[data-testid="stHeader"] { background: #f6f7fb !important; }
 }
 </style>
 """
-# Appearance is session-persistent and can be changed from the sidebar.
-st.session_state.setdefault("careerai_theme", "Soft Light")
 
-LIGHT_THEME_CSS = """
-<style>
-:root { color-scheme: light; }
-.stApp, [data-testid="stAppViewContainer"] { background: #eeece6 !important; color: #293142 !important; }
-[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] { background: transparent !important; }
-[data-testid="stMain"] > div { background: #eeece6 !important; }
-[data-testid="stSidebar"] { background: #e5e2da !important; border-right: 1px solid #d5d1c8 !important; }
-[data-testid="stSidebar"] * { color: #303747; }
-.stMarkdown, .stMarkdown p, .stMarkdown li, label, [data-testid="stCaptionContainer"] { color: #394354 !important; }
-h1, h2, h3, h4, [data-testid="stMetricValue"] { color: #252d3d !important; }
-[data-testid="stForm"], [data-testid="stMetric"], [data-testid="stExpander"],
-[data-testid="stDataFrame"], [data-testid="stTable"] { background: #f7f5f0 !important; border-color: #d8d4cb !important; }
-[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
-[data-testid="stTextArea"] textarea, [data-testid="stSelectbox"] > div > div {
- background: #faf9f6 !important; color: #293142 !important; border-color: #cbc7bd !important;
-}
-[data-testid="stRadio"] label, [data-testid="stCheckbox"] label, [data-testid="stToggle"] label { color: #303747 !important; }
-[data-testid="stSidebar"] [data-testid="stButton"] button { color: #303747 !important; }
-[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] { background: #5146a8 !important; color: #fff !important; }
-[data-testid="stAlert"] { color: #293142 !important; }
-</style>
-"""
-
-DARK_THEME_CSS = """
+DARK_LANDING_OVERRIDE_CSS = """
 <style>
 :root { color-scheme: dark; }
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] > div {
- background: #171b26 !important; color: #e6e8ef !important;
+
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stBottom"],
+[data-testid="stBottomBlockContainer"],
+header[data-testid="stHeader"] {
+    background: #090b10 !important;
+    color: #f3f4f6 !important;
 }
-[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] { background: #171b26 !important; }
-[data-testid="stSidebar"] { background: #202636 !important; border-right: 1px solid #30394d !important; }
-[data-testid="stSidebar"] * { color: #e1e5ef; }
-.stMarkdown, .stMarkdown p, .stMarkdown li, label, [data-testid="stCaptionContainer"] { color: #c5ccda !important; }
-h1, h2, h3, h4, [data-testid="stMetricValue"] { color: #f1f3f8 !important; }
-[data-testid="stForm"], [data-testid="stMetric"], [data-testid="stExpander"],
-[data-testid="stDataFrame"], [data-testid="stTable"] { background: #222a3a !important; border-color: #39445a !important; color: #e6e8ef !important; }
-[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
-[data-testid="stTextArea"] textarea, [data-testid="stSelectbox"] > div > div {
- background: #252e40 !important; color: #f1f3f8 !important; border-color: #46516a !important;
+
+/* Dark mode sidebar card overrides */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div {
+    background: #0d1018 !important;
+    border-right: 1px solid #1f2433 !important;
 }
-[data-testid="stRadio"] label, [data-testid="stCheckbox"] label, [data-testid="stToggle"] label { color: #e1e5ef !important; }
-[data-testid="stSidebar"] [data-testid="stButton"] button { color: #e1e5ef !important; border-color: #3a455b !important; }
-[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] { background: #5146a8 !important; color: #fff !important; }
-[data-testid="stAlert"] { background: #293348 !important; color: #e6e8ef !important; }
-/* Override fixed light cards in the dashboard and other HTML-rendered pages. */
-.d-panel, .job-card, .metric-box, .ui-card, [data-testid="stForm"] { background: #222a3a !important; border-color: #39445a !important; color: #e6e8ef !important; }
-.d-title, .d-row, .d-row-top, .metric-lbl, .metric-num, .metric-meta, .dash-h, .ui-card b { color: #f1f3f8 !important; }
-.d-note, .dash-sub, .ui-card p { color: #aeb8ca !important; }
-.d-ai { background: #302e4b !important; color: #e1dcff !important; border-color: #514b79 !important; }
-.d-ai b, .job-card a { color: #c4b5fd !important; }
+.sb-brand {
+    color: #818cf8 !important;
+}
+.sb-profile-card {
+    background: #141926 !important;
+    border-color: #252c40 !important;
+}
+.sb-online-dot {
+    border-color: #141926 !important;
+}
+.sb-name {
+    color: #f9fafb !important;
+}
+.sb-role {
+    background: rgba(99, 102, 241, 0.18) !important;
+    color: #c7d2fe !important;
+}
+.sb-divider {
+    background: #1f2433 !important;
+}
+[class*="st-key-nav_"] button {
+    color: #9ca3af !important;
+}
+[class*="st-key-nav_"] button:hover {
+    background: #171c2b !important;
+    color: #f9fafb !important;
+}
+[class*="st-key-nav_"] button[kind="primary"] {
+    background: rgba(99, 102, 241, 0.18) !important;
+    border-left: 3px solid #818cf8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2) !important;
+}
+[class*="st-key-sb_logout_btn"] button {
+    border-color: #252c40 !important;
+    color: #9ca3af !important;
+}
+
+/* Chat bubbles & disabled chat input contrast in dark mode */
+[data-testid="stChatMessage"] {
+    background: #141926 !important;
+    border: 1px solid #283147 !important;
+    border-radius: 14px !important;
+}
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] span,
+[data-testid="stChatMessage"] div,
+[data-testid="stChatMessage"] li {
+    color: #f3f4f6 !important;
+}
+[data-testid="stChatInput"],
+[data-testid="stChatInput"] > div,
+[data-testid="stChatInput"] textarea,
+[data-testid="stChatInput"] textarea:disabled {
+    background: #141926 !important;
+    background-color: #141926 !important;
+    color: #e5e7eb !important;
+    border-color: #2c354d !important;
+}
+[data-testid="stChatInput"] textarea::placeholder,
+[data-testid="stChatInput"] textarea:disabled::placeholder {
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    opacity: 1 !important;
+}
+
+.brand-logo {
+    color: #818cf8 !important;
+}
+.top-links,
+.hero-sub,
+.social-proof,
+.sec-sub,
+.ui-card p,
+.site-footer {
+    color: #9ca3af !important;
+}
+.hero-h1,
+.sec-title,
+.ui-card b,
+label,
+.stMarkdown h1,
+.stMarkdown h2,
+.stMarkdown h3,
+.stMarkdown h4,
+.stApp p,
+.stApp span,
+.stApp li {
+    color: #f9fafb !important;
+}
+.pill-badge {
+    background: rgba(99, 102, 241, 0.16) !important;
+    color: #c7d2fe !important;
+    border-color: rgba(129, 140, 248, 0.35) !important;
+}
+.sec-wrap,
+.site-footer {
+    border-top-color: #1f2433 !important;
+}
+.ui-card {
+    background: #111520 !important;
+    border-color: #23293b !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.ui-card:hover {
+    border-color: #818cf8 !important;
+}
+.icon-sq {
+    background: rgba(99, 102, 241, 0.18) !important;
+    color: #a5b4fc !important;
+}
+.step-num {
+    color: #818cf8 !important;
+}
+.showcase-box {
+    background: linear-gradient(135deg, #060a12 0%, #0d1b2a 55%, #111827 100%) !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7) !important;
+}
+.float-chip {
+    background: #131826 !important;
+    color: #f9fafb !important;
+    border-color: #2c344a !important;
+}
+.chip-bar {
+    background: #23293b !important;
+}
+
+[data-testid="stForm"] {
+    background: #111520 !important;
+    border-color: #23293b !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+}
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stSelectbox"] > div > div {
+    background-color: #171c2b !important;
+    color: #f9fafb !important;
+    border-color: #2e374f !important;
+}
+[data-testid="stTextInput"] input::placeholder {
+    color: #6b7280 !important;
+}
+div[data-testid="stRadio"]:has(input[aria-label="Sign In"]) > div[role="radiogroup"] {
+    background: #161b29 !important;
+    border-color: #283046 !important;
+}
+div[data-testid="stRadio"] label,
+div[data-testid="stRadio"] span {
+    color: #e5e7eb !important;
+}
+div.stButton > button[kind="secondary"] {
+    background: #141926 !important;
+    color: #f3f4f6 !important;
+    border-color: #2d364d !important;
+}
+div.stButton > button[kind="secondary"]:hover {
+    background: #1d2438 !important;
+    border-color: #818cf8 !important;
+    color: #ffffff !important;
+}
 </style>
 """
 
-st.markdown(CSS + (DARK_THEME_CSS if st.session_state["careerai_theme"] == "Dark" else LIGHT_THEME_CSS), unsafe_allow_html=True)
+st.session_state.setdefault("careerai_theme", "Soft Light")
+st.markdown(CSS, unsafe_allow_html=True)
+theme.apply(st.session_state["careerai_theme"])  # must come after base CSS
+if st.session_state["careerai_theme"] == "Dark":
+    st.markdown(DARK_LANDING_OVERRIDE_CSS, unsafe_allow_html=True)
 
 NAV = [
     ("Dashboard", "dashboard"),
@@ -563,22 +873,34 @@ def _select_auth_mode(mode: str) -> None:
     st.session_state["_scroll_auth"] = True
 
 
+def _toggle_landing_theme() -> None:
+    current = st.session_state.get("careerai_theme", "Soft Light")
+    st.session_state["careerai_theme"] = "Dark" if current != "Dark" else "Soft Light"
+    st.session_state["_theme_just_toggled"] = True
+
+
 def auth_screen() -> None:
     st.session_state.setdefault("auth_mode", "Sign In")
-    
+    is_dark = st.session_state.get("careerai_theme") == "Dark"
+    just_toggled = st.session_state.pop("_theme_just_toggled", False)
+    toggle_label = ("☀️ Light" if is_dark else "🌙 Dark") + ("\u200b" if just_toggled else "")
 
-    # Single-row aligned top bar
+    # Single-row aligned top bar with right-most animated theme button
     h_left, h_mid, h_right = st.columns([2.2, 4.6, 2.4], vertical_alignment="center")
     h_left.markdown('<div class="brand-logo">✦ CareerAI</div>', unsafe_allow_html=True)
     h_mid.markdown(
         '<div class="top-links" style="justify-content:center;"><span>Features</span><span>How It Works</span></div>',
         unsafe_allow_html=True,
     )
-    r1, r2 = h_right.columns(2, gap="small")
-    if r1.button("Login", key="top_login_btn", use_container_width=True):
-        _select_auth_mode("Sign In")
-    if r2.button("Get Started", key="top_start_btn", type="primary", use_container_width=True):
-        _select_auth_mode("Create Account")
+    with h_right:
+        _, btn_col = st.columns([0.55, 1.45])
+        with btn_col:
+            st.button(
+                toggle_label,
+                key="landing_theme_toggle",
+                on_click=_toggle_landing_theme,
+                use_container_width=True,
+            )
 
     st.divider()
 
@@ -734,22 +1056,34 @@ def sidebar(user: dict) -> str:
         nav_items.insert(-1, ("Activity", "history"))
 
     with st.sidebar:
-        st.markdown("### CareerAI")
-        st.caption("APPEARANCE")
-        st.radio(
-            "Choose theme",
-            ["Soft Light", "Dark"],
-            key="careerai_theme",
-            horizontal=True,
-            label_visibility="collapsed",
-            format_func=lambda value: "☀️ Soft Light" if value == "Soft Light" else "🌙 Dark",
-        )
-        initial = html.escape(user["name"][:1].upper())
+        # Brand header
         st.markdown(
-            f'<div class="avatar">{initial}</div><b>{html.escape(user["name"])}</b>',
+            '<div class="sb-brand"><span class="sb-brand-dot">✦</span> CareerAI</div>',
             unsafe_allow_html=True,
         )
-        st.caption(user["role"].title())
+
+        # Horizontal Profile Card
+        initial = html.escape(user["name"][:1].upper())
+        safe_name = html.escape(user["name"].title())
+        safe_role = html.escape(user["role"].title())
+        st.markdown(
+            f"""
+            <div class="sb-profile-card">
+                <div class="sb-avatar-wrap">
+                    <div class="sb-avatar">{initial}</div>
+                    <span class="sb-online-dot"></span>
+                </div>
+                <div class="sb-profile-info">
+                    <div class="sb-name">{safe_name}</div>
+                    <div class="sb-role">{safe_role}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown('<div class="sb-section-lbl">WORKSPACE</div>', unsafe_allow_html=True)
+
         for name, icon in nav_items:
             st.button(
                 name,
@@ -760,10 +1094,12 @@ def sidebar(user: dict) -> str:
                 on_click=st.session_state.__setitem__,
                 args=("page", name),
             )
-        st.markdown("---")
-        if st.button("Log out", icon=":material/logout:", use_container_width=True):
+
+        st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
+        if st.button("Log out", key="sb_logout_btn", icon=":material/logout:", use_container_width=True):
             st.session_state.clear()
             st.rerun()
+
     return st.session_state["page"]
 
 

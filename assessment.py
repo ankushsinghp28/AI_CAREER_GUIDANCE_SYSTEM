@@ -27,12 +27,14 @@ QUESTIONS = [
 
 CSS = """
 <style>
-.pill { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border-radius: 6px; font-size: .78rem; }
-.pill.ok { background: rgba(34,197,94,.12); color: #86efac; border: 1px solid rgba(34,197,94,.3); }
-.pill.gap { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
-.phase { background: #0f1124; border: 1px solid #25264a; border-left: 3px solid #818cf8;
-    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; }
-.phase small { color: #818cf8; display: block; }
+.pill { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 8px;
+    font-size: .82rem; font-weight: 500; color: inherit; }
+.pill.ok { background: rgba(34,197,94,.14); border: 1px solid rgba(22,163,74,.55); }
+.pill.gap { background: rgba(245,158,11,.16); border: 1px solid rgba(217,119,6,.55); }
+.phase { background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.25);
+    border-left: 4px solid #4f46e5; border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 8px; font-size: .92rem; color: inherit; }
+.phase small { color: #4f46e5; font-weight: 700; letter-spacing: .05em; display: block; margin-bottom: 2px; }
 </style>
 """
 
@@ -43,6 +45,15 @@ def _pills(items: list[str], kind: str) -> str:
 
 def _go(page: str) -> None:
     st.session_state["page"] = page
+
+
+def _get_key() -> str:
+    """Look for the Gemini key in env vars, then .streamlit/secrets.toml, then this session."""
+    try:
+        secret = st.secrets.get("GEMINI_API_KEY", "")
+    except Exception:
+        secret = ""
+    return os.getenv("GEMINI_API_KEY") or secret or st.session_state.get("gemini_key", "")
 
 
 def run(user: dict) -> None:
@@ -66,7 +77,7 @@ def run(user: dict) -> None:
         return
 
     st.success("Interview complete!")
-    key = os.getenv("GEMINI_API_KEY") or st.session_state.get("gemini_key", "")
+    key = _get_key()
     if not key:
         key = st.text_input("Gemini API key", type="password", help="Free key from Google AI Studio.")
         st.session_state["gemini_key"] = key
